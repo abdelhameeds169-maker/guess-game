@@ -51,7 +51,7 @@ button:active{transform:scale(.98)}
 </div>
 </div>
 <script>
-const levels=[{max:10,tries:6},{max:50,tries:8},{max:100,tries:7},{max:250,tries:7},{max:500,tries:8}];
+const levels=[{max:10,tries:4},{max:50,tries:6},{max:100,tries:5},{max:250,tries:5},{max:500,tries:6}];
 let level=0,score=0,secret,triesLeft,totalTries,past=[],seconds=0,timer=null,player='';
 const $=id=>document.getElementById(id);
 $('name').value=localStorage.getItem('player')||'';
