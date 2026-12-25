@@ -115,8 +115,9 @@ function saveBest(){
 function check(){
   const g=Number($('guess').value),L=levels[level];
   if(!g||g<1||g>L.max){$('msg2').textContent='اكتب رقم من 1 إلى '+L.max+' ⚠️';beep(200);return;}
+  if(past.includes(g)){$('msg').textContent='⚠️ جربت الرقم ده قبل كده، جرّب غيره';$('guess').value='';return;}
   past.push(g);
-  $('history').textContent='تخميناتك: '+past.join(' ، ');
+  $('history').textContent='تخميناتك: '+past.slice(-8).join(' ، ');
   if(g===bomb){
     players[turn].score=Math.max(0,players[turn].score-50);
     triesLeft--; update(); beep(120,.5);
