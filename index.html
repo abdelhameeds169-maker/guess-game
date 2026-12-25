@@ -83,9 +83,11 @@ function begin(){
   $('game').classList.remove('hidden');
   start();
 }
+let bomb=0;
 function start(){
   const L=levels[level];
   secret=Math.floor(Math.random()*L.max)+1;
+  do{bomb=Math.floor(Math.random()*L.max)+1;}while(bomb===secret);
   triesLeft=totalTries=L.tries;past=[];seconds=60;
   clearInterval(timer);
   timer=setInterval(()=>{seconds--;$('time').textContent=seconds;if(seconds<=10&&seconds>0)beep(900,.08);if(seconds<=0){clearInterval(timer);beep(150,.5);saveBest();$('msg2').innerHTML='⏰ الوقت خلص يا '+player+'!<br>الرقم كان '+secret;$('btn').textContent='حاول تاني';$('btn').onclick=start;}},1000);
@@ -115,6 +117,23 @@ function check(){
   if(!g||g<1||g>L.max){$('msg2').textContent='اكتب رقم من 1 إلى '+L.max+' ⚠️';beep(200);return;}
   past.push(g);
   $('history').textContent='تخميناتك: '+past.join(' ، ');
+  if(g===bomb){
+    players[turn].score=Math.max(0,players[turn].score-50);
+    triesLeft--; update(); beep(120,.5);
+    $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake');
+    if(triesLeft===0){
+      clearInterval(timer);
+      $('msg').innerHTML='💣 بووم! وخلصت المحاولات!<br>الرقم الصح كان '+secret;
+      $('btn').textContent='العب من الأول';
+      $('btn').onclick=()=>{level=0;begin();};
+    }else{
+      const who=player;
+      if(numPlayers===2){turn=1-turn;player=players[turn].name;}
+      $('msg').innerHTML='💣 بووم! ده الرقم الملعون يا '+who+'!<br>خسرت 50 نقطة'+(numPlayers===2?'<br>دور '+player+' دلوقتي':'');
+    }
+    $('guess').value=''; $('guess').focus();
+    return;
+  }
   if(g===secret){
     clearInterval(timer);winSound();
     const speedBonus=seconds*2;
