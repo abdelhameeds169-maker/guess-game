@@ -1,1 +1,100 @@
-<html><meta name=viewport content="width=device-width"><body style="background:#111;color:#fff;text-align:center;font-family:sans-serif"><h1>Guess 1-10</h1><p id=m></p><div id=g></div><br><button onclick=s() style="font-size:20px;padding:12px">Play again</button><script>let x,t;function s(){x=1+Math.floor(Math.random()*10);t=3;m.textContent="Pick a number, 3 tries";g.innerHTML="";for(let i=1;i<11;i++){let b=document.createElement("button");b.textContent=i;b.style.cssText="font-size:24px;margin:5px;padding:15px 20px";b.onclick=()=>p(i,b);g.appendChild(b)}}function p(n,b){b.disabled=1;if(n==x)m.textContent="You win! Number was "+x;else if(--t==0)m.textContent="Game over! Number was "+x;else m.textContent=(n<x?"Bigger!":"Smaller!")+" "+t+" tries left"}s()</script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess Game</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1e1b4b,#7c3aed);color:#fff;padding:16px}
+.card{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border-radius:24px;padding:28px 22px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:30px}
+.sub{opacity:.85;margin-bottom:18px}
+.stats{display:flex;gap:8px;margin-bottom:16px}
+.stat{flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 4px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;opacity:.8}
+.bar{height:10px;background:rgba(0,0,0,.3);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.fill{height:100%;background:#4ade80;border-radius:99px;transition:width .3s}
+input{width:100%;padding:16px;font-size:24px;text-align:center;border:none;border-radius:16px;outline:none;margin-bottom:12px}
+button{width:100%;padding:16px;font-size:19px;font-weight:bold;border:none;border-radius:16px;background:#facc15;color:#422006;cursor:pointer}
+button:active{transform:scale(.98)}
+#msg{min-height:56px;font-size:19px;margin:16px 0 4px;line-height:1.5}
+#history{font-size:14px;opacity:.85;min-height:20px}
+.shake{animation:s .35s}
+@keyframes s{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+<h1>🎯 خمّن الرقم</h1>
+<div class="sub" id="range"></div>
+<div class="stats">
+<div class="stat"><b id="level">1</b><span>المستوى</span></div>
+<div class="stat"><b id="tries">0</b><span>المحاولات</span></div>
+<div class="stat"><b id="score">0</b><span>النقاط</span></div>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<input id="guess" type="number" inputmode="numeric" placeholder="اكتب تخمينك">
+<button id="btn" onclick="check()">خمّن</button>
+<div id="msg">أنا مخبي رقم... تقدر تعرفه؟ 🤔</div>
+<div id="history"></div>
+</div>
+<script>
+const levels=[{max:10,tries:6},{max:50,tries:8},{max:100,tries:7},{max:250,tries:7},{max:500,tries:8}];
+let level=0,score=0,secret,triesLeft,totalTries,past=[];
+const $=id=>document.getElementById(id);
+function start(){
+  const L=levels[level];
+  secret=Math.floor(Math.random()*L.max)+1;
+  triesLeft=totalTries=L.tries; past=[];
+  $('level').textContent=level+1;
+  $('range').textContent='الرقم من 1 إلى '+L.max;
+  $('msg').textContent='أنا مخبي رقم... تقدر تعرفه؟ 🤔';
+  $('history').textContent=''; $('guess').value='';
+  $('btn').textContent='خمّن'; update();
+}
+function update(){
+  $('tries').textContent=triesLeft;
+  $('score').textContent=score;
+  $('fill').style.width=(triesLeft/totalTries*100)+'%';
+  $('fill').style.background=triesLeft<=2?'#f87171':'#4ade80';
+}
+function check(){
+  const g=Number($('guess').value);
+  const L=levels[level];
+  if(!g||g<1||g>L.max){$('msg').textContent='اكتب رقم من 1 إلى '+L.max+' ⚠️';return;}
+  past.push(g);
+  $('history').textContent='تخميناتك: '+past.join(' ، ');
+  if(g===secret){
+    const pts=triesLeft*20+(level+1)*50;
+    score+=pts; update();
+    if(level===levels.length-1){
+      $('msg').innerHTML='🏆 كسبت اللعبة كلها!<br>نقاطك: '+score;
+      $('btn').textContent='العب من الأول';
+      $('btn').onclick=()=>{level=0;score=0;$('btn').onclick=check;start();};
+    }else{
+      $('msg').innerHTML='🎉 صح! الرقم كان '+secret+'<br>خدت '+pts+' نقطة';
+      $('btn').textContent='المستوى اللي بعده ⬅️';
+      $('btn').onclick=()=>{level++;$('btn').onclick=check;start();};
+    }
+    return;
+  }
+  triesLeft--; update();
+  $('card').classList.remove('shake'); void $('card').offsetWidth; $('card').classList.add('shake');
+  if(triesLeft===0){
+    $('msg').innerHTML='💀 خلصت المحاولات!<br>الرقم كان '+secret;
+    $('btn').textContent='حاول تاني';
+    $('btn').onclick=()=>{$('btn').onclick=check;start();};
+    return;
+  }
+  const diff=Math.abs(g-secret);
+  const heat=diff<=3?'🔥 قريب جدًا!':diff<=10?'😮 قربت!':diff<=30?'😐 لسه بعيد شوية':'🥶 بعيد خالص!';
+  $('msg').textContent=(g<secret?'⬆️ أكبر من كده... ':'⬇️ أصغر من كده... ')+heat;
+  $('guess').value=''; $('guess').focus();
+}
+$('guess').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+start();
+</script>
+</body>
+</html>
