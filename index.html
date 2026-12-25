@@ -49,6 +49,7 @@ button:active{transform:scale(.98)}
 <div class="bar"><div class="fill" id="fill"></div></div>
 <input id="guess" type="number" inputmode="numeric" placeholder="اكتب تخمينك">
 <button id="btn" onclick="check()">خمّن</button>
+<button onclick="shareGame()" style="margin-top:10px;background:#22c55e;color:#fff">تحدّى صاحبك 📤</button>
 <div id="msg2"></div>
 <div id="history"></div>
 </div>
@@ -144,6 +145,21 @@ function check(){
   const heat=diff<=3?'🔥 قريب جدًا!':diff<=10?'😮 قربت!':diff<=30?'😐 لسه بعيد شوية':'🥶 بعيد خالص!';
   $('msg2').textContent=(g<secret?'⬆️ أكبر من كده... ':'⬇️ أصغر من كده... ')+heat;
   $('guess').value='';$('guess').focus();
+}
+
+async function shareGame(){
+  const text='أنا '+player+' وصلت للمستوى '+(level+1)+' وجبت '+score+' نقطة في Guess the Number 🎯 تقدر تكسبني؟';
+  const url=location.href;
+  if(navigator.share){
+    try{await navigator.share({title:'Guess the Number',text:text,url:url});}catch(e){}
+  }else{
+    try{
+      await navigator.clipboard.writeText(text+' '+url);
+      $('msg2').textContent='اتنسخ التحدي ✅ الصقه لصاحبك';
+    }catch(e){
+      $('msg2').textContent=url;
+    }
+  }
 }
 $('guess').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
 </script>
