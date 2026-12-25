@@ -82,11 +82,11 @@ function begin(){
 function start(){
   const L=levels[level];
   secret=Math.floor(Math.random()*L.max)+1;
-  triesLeft=totalTries=L.tries;past=[];seconds=0;
+  triesLeft=totalTries=L.tries;past=[];seconds=60;
   clearInterval(timer);
-  timer=setInterval(()=>{seconds++;$('time').textContent=seconds;},1000);
+  timer=setInterval(()=>{seconds--;$('time').textContent=seconds;if(seconds<=10&&seconds>0)beep(900,.08);if(seconds<=0){clearInterval(timer);beep(150,.5);saveBest();$('msg2').innerHTML='⏰ الوقت خلص يا '+player+'!<br>الرقم كان '+secret;$('btn').textContent='حاول تاني';$('btn').onclick=start;}},1000);
   $('level').textContent=level+1;
-  $('time').textContent=0;
+  $('time').textContent=60;
   $('range').textContent='يا '+player+'، الرقم من 1 إلى '+L.max;
   $('msg2').textContent='أنا مخبي رقم... تقدر تعرفه؟ 🤔';
   $('history').textContent='';$('guess').value='';
@@ -113,7 +113,7 @@ function check(){
   $('history').textContent='تخميناتك: '+past.join(' ، ');
   if(g===secret){
     clearInterval(timer);winSound();
-    const speedBonus=Math.max(0,60-seconds)*2;
+    const speedBonus=seconds*2;
     const pts=triesLeft*20+(level+1)*50+speedBonus;
     score+=pts;update();
     if(level===levels.length-1){
